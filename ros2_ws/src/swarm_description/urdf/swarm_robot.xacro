@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<robot name="swarm_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find swarm_description)/urdf/materials.xacro" />
+    <!-- <xacro:include filename="$(find swarm_description)/urdf/swarm_robot.trans" /> -->
+    <xacro:include filename="$(find swarm_description)/urdf/swarm_robot.gazebo" />
+    <xacro:include filename="$(find swarm_description)/urdf/swarm_robot_base.xacro" />
+
+</robot>

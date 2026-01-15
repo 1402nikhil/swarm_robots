@@ -1,0 +1,189 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<!-- declared variables -->
+<xacro:property name="base_length" value="0.22" />
+<xacro:property name="base_width" value="0.3" />
+<xacro:property name="base_height" value="0.16" />
+<xacro:property name="wheel_radius" value="0.05" />
+<xacro:property name="wheel_length" value="0.026" />
+<xacro:property name="base_mass" value="5.0" />
+<xacro:property name="wheel_mass" value="1.00" />
+<xacro:property name="caster_wheel_radius" value="0.01" />
+<xacro:property name="castor_wheel_mass" value="0.5" />
+
+<xacro:macro name="sphere_inertia" params="m r xyz rpy">
+    <inertial>
+        <origin xyz="${xyz}" rpy="${rpy}" />
+        <mass value="${m}" />
+        <inertia ixx="${((2/5)*m*r*r)}" ixy="0" ixz="0"
+                  iyy="${((2/5)*m*r*r)}" iyz="0"
+                  izz="${((2/5)*m*r*r)}" />
+    </inertial>
+</xacro:macro>
+
+
+<link name="base_footprint" />
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="0.0008671580620036776 0.030139233613508485 0.06151803087934611" rpy="0 0 0"/>
+    <mass value="6.5568131040180395"/>
+    <inertia ixx="0.0459" iyy="0.046327" izz="0.060737" ixy="0.000189" iyz="0.003664" ixz="0.000195"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find swarm_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="dark_grey"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+    <geometry>
+      <box size="${base_length} ${base_width} ${base_height}" />
+      <!-- <box size="0.22 0.30 0.16"/> -->
+    </geometry>
+  </collision>
+</link>
+
+<link name="left_wheel_1">
+  <inertial>
+    <origin xyz="1.674198557566342e-10 -8.821586242859605e-12 2.025252049397963e-10" rpy="0 0 0"/>
+    <mass value="1.2630772625046869"/>
+    <inertia ixx="0.001822" iyy="0.000972" izz="0.000972" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.132 0.0 -0.0506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find swarm_description)/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="light_grey"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 ${pi/2} 0"/>
+    <geometry>
+      <sphere radius="0.05" />   <!--make collision sphere to have accurate odometry in gazebo-->
+    </geometry>
+  </collision>
+</link>
+
+<link name="right_wheel_1">
+  <inertial>
+    <origin xyz="-1.7151355335975893e-10 1.7592544330418667e-10 -8.750986046912601e-12" rpy="0 0 0"/>
+    <mass value="1.26307726196741"/>
+    <inertia ixx="0.001822" iyy="0.000972" izz="0.000972" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.132 0.0 -0.0506" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find swarm_description)/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="light_grey"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.0 0.0" rpy="0 ${pi/2} 0"/>
+    <geometry>
+      <sphere radius="0.05" />   <!--make collision sphere to have accurate odometry in gazebo-->
+    </geometry>
+  </collision>
+</link>
+
+  <!-- macro for defining castor wheel links -->
+  <xacro:macro name="castor_wheel_link" params="prefix">
+    <link name="${prefix}_castor_wheel_link">    <!-- set second link name -->
+      <visual>
+        <geometry>
+          <sphere radius="${caster_wheel_radius}" />     <!-- set size -->
+        </geometry>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <material name="light_grey" />
+      </visual>
+      <collision>
+        <geometry>
+          <sphere radius="${caster_wheel_radius}" />     <!-- set size -->
+        </geometry>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+      </collision>
+      <xacro:sphere_inertia m="${castor_wheel_mass}" r="${2*caster_wheel_radius}"
+                              xyz="0 0 0" rpy="0 0 0" />
+    </link>
+  </xacro:macro>
+
+  <xacro:castor_wheel_link prefix="front_right" />
+  <xacro:castor_wheel_link prefix="back_right" />
+  <xacro:castor_wheel_link prefix="back_left" />
+  <xacro:castor_wheel_link prefix="front_left" />
+
+<link name="RPlidar_1">
+  <inertial>
+    <origin xyz="-0.00020085253590481408 0.000847788194341878 0.0034630987667898794" rpy="0 0 0"/>
+    <mass value="0.009072069332669653"/>
+    <inertia ixx="4e-06" iyy="4e-06" izz="8e-06" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.0 0.09 -0.0676" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find swarm_description)/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="light_grey"/>
+  </visual>
+  <collision>
+    <origin xyz="0.0 0.09 -0.0676" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find swarm_description)/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+
+<joint name="base_joint" type="fixed">
+    <origin xyz="0 0 0.00" rpy="0 0 ${pi/2}"/>
+    <parent link="base_footprint" />
+    <child link="base_link" />
+</joint>
+
+<joint name="base_left_wheel_joint" type="continuous">
+  <origin xyz="0.132 0.0 0.0506" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="left_wheel_1"/>
+  <axis xyz="1.0 0.0 0.0"/>
+</joint>
+
+<joint name="base_right_wheel_joint" type="continuous">
+  <origin xyz="-0.132 0.0 0.0506" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="right_wheel_1"/>
+  <axis xyz="1.0 0.0 0.0"/>
+</joint>
+
+<!-- macro for defining castor wheel joints -->
+<xacro:macro name="castor_wheel_joint" params="prefix parent child xyz rpy axis">
+    <joint name="${prefix}_joint" type="fixed">
+        <parent link="${parent}" />
+        <child link="${child}" />
+        <origin xyz="${xyz}" rpy="${rpy}" />
+        <axis xyz="${axis}" />
+    </joint>
+</xacro:macro>
+
+<xacro:castor_wheel_joint prefix="base_front_left_castor" parent="base_link" child="front_left_castor_wheel_link"
+                          xyz="${base_length / 2} ${(-base_width / 2) + 0.02} 0.011" rpy="0 0 0" axis="0 0 1" />
+
+<xacro:castor_wheel_joint prefix="base_back_left_castor" parent="base_link" child="back_left_castor_wheel_link"
+                          xyz="${base_length / 2} ${(base_width / 2) - 0.02} 0.011" rpy="0 0 0" axis="0 0 1" />
+
+<xacro:castor_wheel_joint prefix="base_back_right_castor" parent="base_link" child="back_right_castor_wheel_link"
+                          xyz="${-base_length / 2} ${(base_width / 2) - 0.02} 0.011" rpy="0 0 0" axis="0 0 1" />
+
+<xacro:castor_wheel_joint prefix="base_front_right_castor" parent="base_link" child="front_right_castor_wheel_link"
+                          xyz="${-base_length / 2} ${(-base_width / 2) + 0.02} 0.011" rpy="0 0 0" axis="0 0 1" />
+
+<joint name="base_lidar_joint" type="continuous">
+  <origin xyz="0.0 -0.09 0.0676" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="RPlidar_1"/>
+  <axis xyz="-0.0 -0.0 1.0"/>
+</joint>
+
+</robot>
