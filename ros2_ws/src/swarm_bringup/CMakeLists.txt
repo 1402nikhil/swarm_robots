@@ -9,7 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY launch config rviz                  #directory which needs to be installed
+  DIRECTORY launch config rviz worlds                  #directory which needs to be installed
   DESTINATION share/${PROJECT_NAME}/      #directory where it will be installed
 )
 
