@@ -1,0 +1,9 @@
+<library path="swarm_hardware">
+    <class name="swarm_base/SwarmBaseHardware"
+           type="swarm_base::SwarmBaseHardware"
+           base_class_type="hardware_interface::SystemInterface">
+        <description>
+            Hardware interface for a swarm base
+        </description>
+    </class>
+</library>

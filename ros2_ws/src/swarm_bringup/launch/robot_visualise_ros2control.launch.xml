@@ -1,0 +1,25 @@
+<launch>
+    <let name="urdf_path" 
+         value="$(find-pkg-share swarm_description)/urdf/swarm_robot.xacro" />
+    <let name="rviz_config_path"
+         value="$(find-pkg-share swarm_bringup)/rviz/display.rviz" />
+    <arg name="use_sim" default="false" />
+
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path) is_sim:=$(var use_sim)')" />
+    </node>
+
+    <node pkg="controller_manager" exec="ros2_control_node">
+        <param from="$(find-pkg-share swarm_bringup)/config/robot_controller.yaml" />
+    </node>
+
+    <node pkg="controller_manager" exec="spawner" args="joint_state_broadcaster" />
+
+    <node pkg="controller_manager" exec="spawner" args="diff_drive_controller" />
+
+    <include file="$(find-pkg-share swarm_bringup)/launch/joystick.launch.py" />
+
+    <node pkg="rviz2" exec="rviz2" output="screen" 
+          args="-d $(var rviz_config_path)" />
+</launch>

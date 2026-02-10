@@ -1,33 +1,36 @@
 <launch>
-    <let name="urdf_path" 
-         value="$(find-pkg-share swarm_description)/urdf/swarm_robot.xacro" />
-    <let name="gazebo_config_path"
-         value="$(find-pkg-share swarm_bringup)/config/gazebo_bridge.yaml" />
-    <let name="rviz_config_path"
-         value="$(find-pkg-share swarm_bringup)/rviz/display.rviz" />
-    <let name="world_path"
-         value="$(find-pkg-share swarm_bringup)/worlds/empty.sdf" />
+     <let name="urdf_path" 
+          value="$(find-pkg-share swarm_description)/urdf/swarm_robot.xacro" />
+     <let name="gazebo_config_path"
+          value="$(find-pkg-share swarm_bringup)/config/gazebo_bridge.yaml" />
+     <let name="rviz_config_path"
+          value="$(find-pkg-share swarm_bringup)/rviz/display.rviz" />
+     <let name="world_path"
+          value="$(find-pkg-share swarm_bringup)/worlds/empty.sdf" />
+     <arg name="use_sim" default="true" />
 
-    <node pkg="robot_state_publisher" exec="robot_state_publisher">
-        <param name="robot_description"
-               value="$(command 'xacro $(var urdf_path)')" />
-    </node>
+     <node pkg="robot_state_publisher" exec="robot_state_publisher">
+          <param name="robot_description"
+                    value="$(command 'xacro $(var urdf_path) is_sim:=$(var use_sim)')" />
+     </node>
 
-    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-        <!-- <arg name="gz_args" value="$(find-pkg-share swarm_bringup)/worlds/test_world.sdf -r" /> -->
-        <arg name="gz_args" value="-r $(var world_path)" />
-    </include>
+     <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+          <!-- <arg name="gz_args" value="$(find-pkg-share swarm_bringup)/worlds/test_world.sdf -r" /> -->
+          <arg name="gz_args" value="-r $(var world_path)" />
+     </include>
 
-    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
+     <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
 
-    <node pkg="ros_gz_bridge" exec="parameter_bridge">
-        <param name="config_file" value="$(var gazebo_config_path)" />
-    </node>
+     <node pkg="ros_gz_bridge" exec="parameter_bridge">
+          <param name="config_file" value="$(var gazebo_config_path)" />
+     </node>
 
-    <node pkg="controller_manager" exec="spawner" args="joint_state_broadcaster"/>
+     <node pkg="controller_manager" exec="spawner" args="joint_state_broadcaster"/>
 
-    <node pkg="controller_manager" exec="spawner" args="diff_drive_controller"/>
+     <node pkg="controller_manager" exec="spawner" args="diff_drive_controller"/>
 
-    <node pkg="rviz2" exec="rviz2" output="screen" 
-          args="-d $(var rviz_config_path)" />
+     <include file="$(find-pkg-share swarm_bringup)/launch/joystick.launch.py" />
+
+     <node pkg="rviz2" exec="rviz2" output="screen" 
+               args="-d $(var rviz_config_path)" />
 </launch>
