@@ -16,6 +16,7 @@ class StepperWheel
     double vel = 0;
     double rads_per_count = 0;
     double gear_ratio = 14;
+    uint16_t steps_per_sec[2] = {0};
 
     StepperWheel() = default;
 
@@ -37,10 +38,13 @@ class StepperWheel
     }
 
     // convert vel from rad/s to steps/sec for stepper motor
-    double calc_steps_per_sec(double vel){
-      double steps_per_sec = vel * 254.647;  // required steps per sec for desired speed without gearbox
+    uint16_t* calc_steps_per_sec(double vel){
+      steps_per_sec[0] = abs(vel * 127.3239);  // required steps per sec for desired speed without gearbox
 
-      steps_per_sec = steps_per_sec * gear_ratio;  // required steps per sec for desired speed with gearbox
+      steps_per_sec[0] = steps_per_sec[0] * gear_ratio;  // required steps per sec for desired speed with gearbox
+
+      if(vel >= 0) steps_per_sec[1] = 0;
+      else steps_per_sec[1] = 1;
 
       return steps_per_sec;
     }

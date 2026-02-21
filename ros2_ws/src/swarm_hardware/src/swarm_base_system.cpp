@@ -16,7 +16,7 @@ namespace swarm_base
                 encoder_readings_ = msg;
             });   //subscription callback(lamda function)
 
-        wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::Float32MultiArray>("/cmd_vel", 10);
+        wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::UInt16MultiArray>("/wheel_velocity", 10);
 
         if (hardware_interface::SystemInterface::on_init(info) !=
             hardware_interface::CallbackReturn::SUCCESS)
@@ -245,21 +245,23 @@ namespace swarm_base
         (void)time;
         (void)period;
 
-        auto wheel_vel_ = std::make_unique<std_msgs::msg::Float32MultiArray>();
+        auto wheel_vel_ = std::make_unique<std_msgs::msg::UInt16MultiArray>();
 
-        double left_wheel_vel = wheel_l_[0].calc_steps_per_sec(wheel_l_[0].cmd);
-        double right_wheel_vel = wheel_r_[0].calc_steps_per_sec(wheel_r_[0].cmd);
+        uint16_t* left_wheel_vel = wheel_l_[0].calc_steps_per_sec(wheel_l_[0].cmd);
+        uint16_t* right_wheel_vel = wheel_r_[0].calc_steps_per_sec(wheel_r_[0].cmd);
 
         // // Convert wheel velocities to linear and angular velocity
         // wheel_vel_->linear.x = (left_wheel_vel + right_wheel_vel) / 2.0;
         // wheel_vel_->angular.z = (right_wheel_vel - left_wheel_vel) / cfg_.wheel_separation;
 
-        wheel_vel_->data.push_back(left_wheel_vel);
-        wheel_vel_->data.push_back(right_wheel_vel);
+        wheel_vel_->data.push_back(left_wheel_vel[0]);
+        wheel_vel_->data.push_back(left_wheel_vel[1]);
+        wheel_vel_->data.push_back(right_wheel_vel[0]);
+        wheel_vel_->data.push_back(right_wheel_vel[1]);
 
         wheel_vel_pub_->publish(std::move(wheel_vel_));
 
-        // RCLCPP_INFO(rclcpp::get_logger("RoverBaseHardware"), "%f , %f, %f", left_wheel_vel, wheel_l_.cmd, wheel_l_.rads_per_count);
+        RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "%d, %d, %d, %d, %f, %f", left_wheel_vel[0], left_wheel_vel[1], right_wheel_vel[0], right_wheel_vel[1], wheel_l_[0].cmd, wheel_r_[0].cmd);
 
         return hardware_interface::return_type::OK;
     }

@@ -15,6 +15,7 @@
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "rclcpp_lifecycle/state.hpp"
 #include "std_msgs/msg/float32_multi_array.hpp"
+#include "std_msgs/msg/u_int16_multi_array.hpp"
 
 #include "visibility_control.h"
 #include "stepper_wheel.hpp"
@@ -77,7 +78,7 @@ namespace swarm_base
             rclcpp::Node::SharedPtr hardware_node_;
 
             rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr encoder_readings_sub_;
-            rclcpp::Publisher<std_msgs::msg::Float32MultiArray>::SharedPtr wheel_vel_pub_;
+            rclcpp::Publisher<std_msgs::msg::UInt16MultiArray>::SharedPtr wheel_vel_pub_;
 
             std_msgs::msg::Float32MultiArray::SharedPtr encoder_readings_;
 
