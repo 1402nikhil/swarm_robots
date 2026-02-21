@@ -52,7 +52,7 @@
                     </scan>
                     <range>
                         <min>0.3</min>
-                        <max>12</max>
+                        <max>8</max>
                     </range>
                 </lidar>
             </sensor>
