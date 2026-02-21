@@ -261,7 +261,7 @@ namespace swarm_base
 
         wheel_vel_pub_->publish(std::move(wheel_vel_));
 
-        RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "%d, %d, %d, %d, %f, %f", left_wheel_vel[0], left_wheel_vel[1], right_wheel_vel[0], right_wheel_vel[1], wheel_l_[0].cmd, wheel_r_[0].cmd);
+        // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "%d, %d, %d, %d, %f, %f", left_wheel_vel[0], left_wheel_vel[1], right_wheel_vel[0], right_wheel_vel[1], wheel_l_[0].cmd, wheel_r_[0].cmd);
 
         return hardware_interface::return_type::OK;
     }

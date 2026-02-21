@@ -18,8 +18,6 @@
 
     <node pkg="controller_manager" exec="spawner" args="diff_drive_controller" />
 
-    <include file="$(find-pkg-share swarm_bringup)/launch/joystick.launch.py" />
-
     <include file="$(find-pkg-share swarm_bringup)/launch/lidar.launch.py" />
 
     <include file="$(find-pkg-share swarm_bringup)/launch/micro_ros.launch.py" />

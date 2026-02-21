@@ -28,25 +28,26 @@ def generate_launch_description():
             output='screen',
             parameters=[{
                 'serial_port': '/dev/ttyUSB0',
-                'frame_id': 'laser_frame',
+                # 'frame_id': 'laser_frame',
+                'serial_baudrate': 115200,
                 'angle_compensate': True,
                 'scan_mode': 'Standard'
             }]
         )
     
-    # laser_filter = Node(
-    #         package="laser_filters",
-    #         executable="scan_to_scan_filter_chain",
-    #         parameters=[
-    #             PathJoinSubstitution([
-    #                 get_package_share_directory("swarm_bringup"),
-    #                 "config", "scan_filter.yaml",
-    #             ])],
-    # )
+    laser_filter = Node(
+            package="laser_filters",
+            executable="scan_to_scan_filter_chain",
+            parameters=[
+                PathJoinSubstitution([
+                    get_package_share_directory("swarm_bringup"),
+                    "config", "scan_filter.yaml",
+                ])],
+    )
 
     nodes = [
         lidar_node,
-        # laser_filter,
+        laser_filter,
     ]
 
     return LaunchDescription(nodes)
