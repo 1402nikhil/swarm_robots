@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-#include <AccelStepper.h>
+#include "Wire.h"
 
 #include <micro_ros_platformio.h>
 #include <rmw_microros/rmw_microros.h>
@@ -12,6 +12,7 @@
 
 #include <std_msgs/msg/int32.h>
 #include <std_msgs/msg/float32_multi_array.h>
+#include <std_msgs/msg/u_int16_multi_array.h>
 #include <std_msgs/msg/bool.h>
 #include <geometry_msgs/msg/twist.h>
 #include <sensor_msgs/msg/range.h>
@@ -21,28 +22,24 @@
 #error This example is only avaliable for Arduino framework with serial transport.
 #endif
 
-#define left_stepPin 3
-#define left_dirPin 5
-#define right_stepPin 3
-#define right_dirPin 5
+#define left_stepPin PB13   //B13
+#define left_dirPin PB12    //B12
+#define right_stepPin PA7  //A7
+#define right_dirPin PB0   //B0
 
-#define ENCODER_0_PIN_A 18
-#define ENCODER_0_PIN_B 19
-#define ENCODER_1_PIN_A 20
-#define ENCODER_1_PIN_B 21
+#define ENCODER_0_PIN_A PA8  //A8  //left encoder
+#define ENCODER_0_PIN_B PA9  //A9
+#define ENCODER_1_PIN_A PB3  //B3  //right encoder
+#define ENCODER_1_PIN_B PB4  //B4
 
-#define MAXSPEED 20000.0
-#define ACCEL 10.0
-
-AccelStepper left_stepper(1, left_stepPin, left_dirPin);
-AccelStepper right_stepper(1, right_stepPin, right_dirPin);
+#define SLAVE_ADD 8
 
 rcl_publisher_t encoder_readings_pub_;
 
 rcl_subscription_t wheel_vel_sub_;
 
 std_msgs__msg__Float32MultiArray encoder_readings_;
-std_msgs__msg__Float32MultiArray wheel_vel_;
+std_msgs__msg__UInt16MultiArray wheel_vel_;
 
 rclc_executor_t executor;
 rclc_support_t support;
@@ -51,15 +48,19 @@ rcl_allocator_t allocator;
 rcl_node_t mc_node;
 
 rcl_timer_t encoder_readings_timer;
+rcl_timer_t step_timer;
 
 volatile int32_t encoder_count[2] = {0};
 volatile bool last_A0 = 0;
 volatile bool last_A1 = 0;
 
 float encoder_readings_buf[2];
-float wheel_vel_buff[2];
+uint16_t wheel_vel_buff[4];
 
-float right_wheel_vel = 0, left_wheel_vel = 0;
+uint16_t left_wheel_vel = 0, left_wheel_dir = 0, right_wheel_vel = 0, right_wheel_dir = 0;
+uint8_t right_speed[2] = {0}, left_speed[2] = {0}, speed[5] = {20, 20, 20, 20, 20};
+long st = 0;
+bool send_vel_flag = false;
 
 enum states {
   WAITING_AGENT,
@@ -67,6 +68,8 @@ enum states {
   AGENT_CONNECTED,
   AGENT_DISCONNECTED
 } state;
+
+HardwareTimer *MyTim = new HardwareTimer(TIM2);
 
 #define RCCHECK(fn) { rcl_ret_t temp_rc = fn; if((temp_rc != RCL_RET_OK)){error_loop();}}
 #define RCSOFTCHECK(fn) { rcl_ret_t temp_rc = fn; if((temp_rc != RCL_RET_OK)){}}
@@ -98,14 +101,30 @@ void wheel_vel_callback(const void * msgin)
   if(msgin == NULL){
     return;
   }
-  const std_msgs__msg__Float32MultiArray * msg = (const std_msgs__msg__Float32MultiArray *)msgin;
+  const std_msgs__msg__UInt16MultiArray * msg = (const std_msgs__msg__UInt16MultiArray *)msgin;
 
   if((msg->data.data == NULL) || (msg->data.size < 2)){
     return;
   }
 
-  right_wheel_vel = msg->data.data[0];
-  left_wheel_vel = msg->data.data[1];
+  left_wheel_vel = msg->data.data[0];
+  left_wheel_dir = msg->data.data[1];
+  right_wheel_vel = msg->data.data[2];
+  right_wheel_dir = msg->data.data[3];
+
+  speed[0] = left_wheel_vel & B11111111;
+  speed[1] = left_wheel_vel >> 8;
+  speed[2] = right_wheel_vel & B11111111;
+  speed[3] = right_wheel_vel >> 8;
+  speed[4] = left_wheel_dir | (right_wheel_dir << 1);
+
+  send_vel_flag = true;
+  // Wire.beginTransmission(SLAVE_ADD);  // transmit to device #8
+  // Wire.write(speed, sizeof(speed));                      // sends one byte
+  // Wire.endTransmission();             // stop transmitting
+  // left_stepper.setSpeed(left_wheel_vel);
+  // right_stepper.setSpeed(right_wheel_vel);
+
 }
 
 void encoder_callback_0() {
@@ -141,15 +160,17 @@ void encoderReadings(){
   encoder_readings_.data.data[1] = encoder_count[1];
 }
 
-void moveMotors(){
+// void moveMotors(rcl_timer_t * timer, int64_t last_call_time){
+//   RCLC_UNUSED(last_call_time);
+//   if (timer != NULL) {
+//     left_stepper.setSpeed(left_wheel_vel);
+//     left_stepper.runSpeed();
 
-  left_stepper.setSpeed(left_wheel_vel);
-  left_stepper.runSpeed();
-
-  right_stepper.setSpeed(right_wheel_vel);
-  right_stepper.runSpeed();
-
-}
+//     right_stepper.setSpeed(right_wheel_vel);
+//     right_stepper.runSpeed();
+//   }
+//   digitalWrite(PC13, HIGH);
+// }
 
 bool create_entities()
 {
@@ -172,7 +193,7 @@ bool create_entities()
   RCCHECK(rclc_subscription_init_default(
     &wheel_vel_sub_,
     &mc_node,
-    ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, Float32MultiArray),
+    ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, UInt16MultiArray),
     "wheel_velocity"));
 
   // create timer,
@@ -183,11 +204,21 @@ bool create_entities()
     RCL_MS_TO_NS(timer_timeout),
     enc_read_callback));
 
+  // // create timer,
+  // const unsigned int step_timer_timeout = 1;
+  // RCCHECK(rclc_timer_init_default(
+  //   &step_timer,
+  //   &support,
+  //   RCL_MS_TO_NS(step_timer_timeout),
+  //   moveMotors));
+
   // create executor
   executor = rclc_executor_get_zero_initialized_executor();
   RCCHECK(rclc_executor_init(&executor, &support.context, 2, &allocator));
   
   RCCHECK(rclc_executor_add_timer(&executor, &encoder_readings_timer));
+
+  // RCCHECK(rclc_executor_add_timer(&executor, &step_timer));
   
   RCCHECK(rclc_executor_add_subscription(&executor, &wheel_vel_sub_, &wheel_vel_, &wheel_vel_callback, ON_NEW_DATA));
 
@@ -202,6 +233,7 @@ void destroy_entities()
   rcl_subscription_fini(&wheel_vel_sub_, &mc_node);
   rcl_publisher_fini(&encoder_readings_pub_, &mc_node);
   rcl_timer_fini(&encoder_readings_timer);
+  // rcl_timer_fini(&step_timer);
   rclc_executor_fini(&executor);
   rcl_node_fini(&mc_node);
   rclc_support_fini(&support);
@@ -213,11 +245,9 @@ void setup() {
   set_microros_serial_transports(Serial);
   delay(2000);
 
-  left_stepper.setMaxSpeed(MAXSPEED);	
-  left_stepper.setAcceleration(ACCEL);
+  pinMode(PC13, OUTPUT);
 
-  right_stepper.setMaxSpeed(MAXSPEED);	
-  right_stepper.setAcceleration(ACCEL);
+  Wire.begin();
 
   state = WAITING_AGENT;
 
@@ -235,16 +265,28 @@ void setup() {
   encoder_readings_.data.capacity = 2;
   encoder_readings_.data.data = encoder_readings_buf;
   
-  wheel_vel_.data.size = 2;
-  wheel_vel_.data.capacity = 2;
+  wheel_vel_.data.size = 4;
+  wheel_vel_.data.capacity = 4;
   wheel_vel_.data.data = wheel_vel_buff;
-
+  st = millis();
 }
 
 void loop() {
   
   encoderReadings();
-  moveMotors();
+
+  if(((millis() - st) > 30) && send_vel_flag == true)
+  {
+    Wire.beginTransmission(SLAVE_ADD);  // transmit to device #8
+    Wire.write(speed, sizeof(speed));                      // sends one byte
+    Wire.endTransmission();             // stop transmitting
+    st = millis();
+  }
+
+  // moveMotors();
+
+    // left_stepper.runSpeed();
+    // right_stepper.runSpeed();
 
   switch (state) {
     case WAITING_AGENT:
