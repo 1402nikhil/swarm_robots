@@ -115,7 +115,7 @@
   <xacro:castor_wheel_link prefix="back_left" />
   <xacro:castor_wheel_link prefix="front_left" />
 
-<link name="RPlidar_1">
+<link name="laser_frame">
   <inertial>
     <origin xyz="-0.00020085253590481408 0.000847788194341878 0.0034630987667898794" rpy="0 0 0"/>
     <mass value="0.009072069332669653"/>
@@ -182,7 +182,7 @@
 <joint name="base_lidar_joint" type="fixed">
   <origin xyz="0.0 -0.09 0.0676" rpy="0 0 0"/>
   <parent link="base_link"/>
-  <child link="RPlidar_1"/>
+  <child link="laser_frame"/>
   <axis xyz="-0.0 -0.0 1.0"/>
 </joint>
 
