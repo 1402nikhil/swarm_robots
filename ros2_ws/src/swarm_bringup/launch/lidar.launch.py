@@ -22,14 +22,26 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
 
+    # lidar_node = Node(
+    #         package='rplidar_ros',
+    #         executable='rplidar_composition',
+    #         output='screen',
+    #         parameters=[{
+    #             'serial_port': '/dev/ttyUSB0',
+    #             # 'frame_id': 'laser_frame',
+    #             'serial_baudrate': 115200,
+    #             'angle_compensate': True,
+    #             'scan_mode': 'Standard'
+    #         }]
+    #     )
+
     lidar_node = Node(
             package='rplidar_ros',
             executable='rplidar_composition',
             output='screen',
             parameters=[{
                 'serial_port': '/dev/ttyUSB0',
-                # 'frame_id': 'laser_frame',
-                'serial_baudrate': 115200,
+                'frame_id': 'laser_frame',
                 'angle_compensate': True,
                 'scan_mode': 'Standard'
             }]
