@@ -60,6 +60,7 @@ uint16_t wheel_vel_buff[4];
 uint16_t left_wheel_vel = 0, left_wheel_dir = 0, right_wheel_vel = 0, right_wheel_dir = 0;
 uint8_t right_speed[2] = {0}, left_speed[2] = {0}, speed[5] = {20, 20, 20, 20, 20};
 long st = 0;
+long last_nav_cmd_time = 0;
 bool send_vel_flag = false;
 
 enum states {
@@ -119,12 +120,8 @@ void wheel_vel_callback(const void * msgin)
   speed[4] = left_wheel_dir | (right_wheel_dir << 1);
 
   send_vel_flag = true;
-  // Wire.beginTransmission(SLAVE_ADD);  // transmit to device #8
-  // Wire.write(speed, sizeof(speed));                      // sends one byte
-  // Wire.endTransmission();             // stop transmitting
-  // left_stepper.setSpeed(left_wheel_vel);
-  // right_stepper.setSpeed(right_wheel_vel);
 
+  last_nav_cmd_time = millis();
 }
 
 void encoder_callback_0() {
@@ -251,6 +248,8 @@ void setup() {
 
   state = WAITING_AGENT;
 
+  create_entities();
+
   pinMode(ENCODER_0_PIN_A, INPUT_PULLUP);
   pinMode(ENCODER_0_PIN_B, INPUT_PULLUP);
   pinMode(ENCODER_1_PIN_A, INPUT_PULLUP);
@@ -288,28 +287,33 @@ void loop() {
     // left_stepper.runSpeed();
     // right_stepper.runSpeed();
 
-  switch (state) {
-    case WAITING_AGENT:
-      EXECUTE_EVERY_N_MS(500, state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_AVAILABLE : WAITING_AGENT;);
-      break;
-    case AGENT_AVAILABLE:
-      state = (true == create_entities()) ? AGENT_CONNECTED : WAITING_AGENT;
-      if (state == WAITING_AGENT) {
-        destroy_entities();
-      };
-      break;
-    case AGENT_CONNECTED:
-      EXECUTE_EVERY_N_MS(200, state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_CONNECTED : AGENT_DISCONNECTED;);
-      if (state == AGENT_CONNECTED) {
-        rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
-      }
-      break;
-    case AGENT_DISCONNECTED:
-      destroy_entities();
-      state = WAITING_AGENT;
-      break;
-    default:
-      break;
-  }
+  // switch (state) {
+  //   case WAITING_AGENT:
+  //     EXECUTE_EVERY_N_MS(500, state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_AVAILABLE : WAITING_AGENT;);
+  //     break;
+  //   case AGENT_AVAILABLE:
+  //     state = (true == create_entities()) ? AGENT_CONNECTED : WAITING_AGENT;
+  //     if (state == WAITING_AGENT) {
+  //       destroy_entities();
+  //     };
+  //     break;
+  //   case AGENT_CONNECTED:
+  //     EXECUTE_EVERY_N_MS(200, state = (RMW_RET_OK == rmw_uros_ping_agent(100, 1)) ? AGENT_CONNECTED : AGENT_DISCONNECTED;);
+  //     if (state == AGENT_CONNECTED) {
+  //       rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
+  //     }
+  //     break;
+  //   case AGENT_DISCONNECTED:
+  //     destroy_entities();
+  //     state = WAITING_AGENT;
+  //     break;
+  //   default:
+  //     break;
+  // }
 
+  // if(state == WAITING_AGENT || state == AGENT_AVAILABLE || state == AGENT_DISCONNECTED || (millis() - last_nav_cmd_time) > 2000) {
+
+  // }
+
+  rclc_executor_spin_some(&executor, RCL_MS_TO_NS(10));
 }
