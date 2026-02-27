@@ -21,4 +21,6 @@
     <include file="$(find-pkg-share swarm_bringup)/launch/lidar.launch.py" />
 
     <include file="$(find-pkg-share swarm_bringup)/launch/micro_ros.launch.py" />
+
+    <include file="$(find-pkg-share swarm_bringup)/launch/esp32_micro_ros.launch.py" />
 </launch>
