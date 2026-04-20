@@ -81,6 +81,8 @@ namespace swarm_base
             rclcpp::Publisher<std_msgs::msg::UInt16MultiArray>::SharedPtr wheel_vel_pub_;
 
             std_msgs::msg::Float32MultiArray::SharedPtr encoder_readings_;
+            std::thread spin_thread_;                   // Thread for spinning the ROS node
+            std::atomic<bool> stop_spin_thread_{false}; // Flag to stop spinning safely
 
     };
 

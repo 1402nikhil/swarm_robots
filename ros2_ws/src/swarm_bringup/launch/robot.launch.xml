@@ -23,4 +23,11 @@
     <include file="$(find-pkg-share swarm_bringup)/launch/micro_ros.launch.py" />
 
     <include file="$(find-pkg-share swarm_bringup)/launch/esp32_micro_ros.launch.py" />
+
+    <include file="$(find-pkg-share swarm_bringup)/launch/ekf_filter.launch.py" />
+    
+    <node pkg="swarm_description" exec="imu_stamped" />
+
+    <node pkg="swarm_description" exec="twist_to_stamped" />
+    
 </launch>

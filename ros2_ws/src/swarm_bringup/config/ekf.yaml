@@ -10,25 +10,25 @@ ekf_filter_node:
     # 2. Frame Configuration
     map_frame: map              # Final global frame (leave as map)
     odom_frame: odom            # The frame the EKF will broadcast
-    base_link_frame: base_link  # The center of your robot
+    base_link_frame: base_footprint  # The center of your robot
     world_frame: odom           # Set to odom for local mapping
 
     # 3. Sensor 1: Wheel Odometry (from your diff_drive_controller)
     # Topic: /wheel_odom (as we discussed)
-    odom0: /wheel_odom
+    odom0: /diff_drive_controller/odom
     odom0_config: [false, false, false, # X, Y, Z Position
                    false, false, false, # Roll, Pitch, Yaw orientation
                    true,  true,  false, # X, Y Velocity (Trust wheel speeds)
-                   false, false, true]  # Yaw Velocity (Trust encoder turning)
+                   false, false, false]  # Yaw Velocity (Trust encoder turning)
     odom0_differential: false           # Keep false for velocity-only fusion
 
     # 4. Sensor 2: IMU
     # Topic: /imu/data
-    imu0: /imu_data
+    imu0: /imu/data
     imu0_config: [false, false, false, # Position
                   false, false, true,  # Yaw orientation (TRUST THIS for heading)
                   false, false, false, # Velocity
-                  false, false, true,  # Yaw angular velocity (Gyroscope)
+                  false, false, false,  # Yaw angular velocity (Gyroscope)
                   true,  false, false] # X linear acceleration
     
     imu0_differential: false

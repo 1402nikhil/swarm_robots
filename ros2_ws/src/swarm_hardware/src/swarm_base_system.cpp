@@ -14,6 +14,8 @@ namespace swarm_base
             [this](const std_msgs::msg::Float32MultiArray::SharedPtr msg)
             {
                 encoder_readings_ = msg;
+                // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "encoder data updated");
+
             });   //subscription callback(lamda function)
 
         wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::UInt16MultiArray>("/wheel_velocity", 10);
@@ -156,6 +158,16 @@ namespace swarm_base
     {
         RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "Configuring ...please wait...");
 
+        // Start spinning the node in a separate thread
+        stop_spin_thread_ = false;
+        spin_thread_ = std::thread([this]()
+                                   {
+                rclcpp::Rate rate(100);  // Adjust the loop rate as needed
+                while (rclcpp::ok() && !stop_spin_thread_) {
+                    rclcpp::spin_some(hardware_node_);
+                    rate.sleep();
+                } });
+
 
         RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "Successfully configured!");
 
@@ -170,6 +182,13 @@ namespace swarm_base
         // Reset ROS communication handles (example: publisher/subscriber)
         encoder_readings_sub_.reset();
         wheel_vel_pub_.reset(); // change according to the name of publisher
+
+        // Stop the spin thread safely
+        stop_spin_thread_ = true;
+        if (spin_thread_.joinable())
+        {
+            spin_thread_.join(); // Wait for the thread to finish
+        }
 
         RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "Successfully cleaned up!");
 
@@ -192,6 +211,13 @@ namespace swarm_base
         const rclcpp_lifecycle::State & /*previous_state*/)
     {
         RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "Deactivating ...please wait...");
+
+        stop_spin_thread_ = true;
+        if (spin_thread_.joinable())
+        {
+            spin_thread_.join();
+        }
+
         RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "Successfully deactivated!");
 
         return hardware_interface::CallbackReturn::SUCCESS;
@@ -215,9 +241,9 @@ namespace swarm_base
         else
         {
             for(size_t i = 0; i < n/2; ++i)
-                wheel_l_[i].enc = encoder_readings_->data[0];
+                wheel_l_[0].enc = encoder_readings_->data[0];
             for(size_t i = 0; i < n/2; ++i)
-                wheel_r_[i].enc = encoder_readings_->data[1];
+                wheel_r_[0].enc = -encoder_readings_->data[1];
         }
 
         double delta_seconds = period.seconds();
@@ -261,7 +287,7 @@ namespace swarm_base
 
         wheel_vel_pub_->publish(std::move(wheel_vel_));
 
-        // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "%d, %d, %d, %d, %f, %f", left_wheel_vel[0], left_wheel_vel[1], right_wheel_vel[0], right_wheel_vel[1], wheel_l_[0].cmd, wheel_r_[0].cmd);
+        // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), " %f, %f", wheel_l_[0].enc, wheel_r_[0].enc);
 
         return hardware_interface::return_type::OK;
     }

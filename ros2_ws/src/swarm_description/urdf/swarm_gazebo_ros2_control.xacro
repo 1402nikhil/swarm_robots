@@ -11,17 +11,17 @@
             </xacro:if>
             <xacro:unless value="$(arg is_sim)">
                 <plugin>swarm_base/SwarmBaseHardware</plugin>
-                <param name="enc_counts_per_rev_l">8192</param>
-                <param name="enc_counts_per_rev_r">8192</param>
+                <param name="enc_counts_per_rev_l">1314</param>
+                <param name="enc_counts_per_rev_r">1320</param>
                 <param name="wheel_separation">0.264</param>
             </xacro:unless>
         </hardware>
-        <joint name="base_right_wheel_joint">
+        <joint name="base_left_wheel_joint">
             <command_interface name="velocity" />
             <state_interface name="position" />
             <state_interface name="velocity" />
         </joint>
-        <joint name="base_left_wheel_joint">
+        <joint name="base_right_wheel_joint">
             <command_interface name="velocity" />
             <state_interface name="position" />
             <state_interface name="velocity" />
