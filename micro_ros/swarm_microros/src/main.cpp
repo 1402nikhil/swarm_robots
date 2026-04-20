@@ -1,5 +1,7 @@
 #include <Arduino.h>
 
+#include "Adafruit_BNO055.h"
+
 #include "Wire.h"
 
 #include <micro_ros_platformio.h>
@@ -15,7 +17,7 @@
 #include <std_msgs/msg/u_int16_multi_array.h>
 #include <std_msgs/msg/bool.h>
 #include <geometry_msgs/msg/twist.h>
-#include <sensor_msgs/msg/range.h>
+#include <sensor_msgs/msg/imu.h>
 #include "rosidl_runtime_c/string_functions.h"
 
 #if !defined(MICRO_ROS_TRANSPORT_ARDUINO_SERIAL)
@@ -35,11 +37,13 @@
 #define SLAVE_ADD 8
 
 rcl_publisher_t encoder_readings_pub_;
+rcl_publisher_t imu_readings_pub_;
 
 rcl_subscription_t wheel_vel_sub_;
 
 std_msgs__msg__Float32MultiArray encoder_readings_;
 std_msgs__msg__UInt16MultiArray wheel_vel_;
+sensor_msgs__msg__Imu imu_;
 
 rclc_executor_t executor;
 rclc_support_t support;
@@ -48,7 +52,7 @@ rcl_allocator_t allocator;
 rcl_node_t mc_node;
 
 rcl_timer_t encoder_readings_timer;
-rcl_timer_t step_timer;
+rcl_timer_t imu_readings_timer;
 
 volatile int32_t encoder_count[2] = {0};
 volatile bool last_A0 = 0;
@@ -59,7 +63,6 @@ uint16_t wheel_vel_buff[4];
 
 uint16_t left_wheel_vel = 0, left_wheel_dir = 0, right_wheel_vel = 0, right_wheel_dir = 0;
 uint8_t right_speed[2] = {0}, left_speed[2] = {0}, speed[5] = {20, 20, 20, 20, 20};
-long st = 0;
 long last_nav_cmd_time = 0;
 bool send_vel_flag = false;
 
@@ -70,7 +73,7 @@ enum states {
   AGENT_DISCONNECTED
 } state;
 
-HardwareTimer *MyTim = new HardwareTimer(TIM2);
+Adafruit_BNO055 bno = Adafruit_BNO055(-1, 0x28, &Wire);
 
 #define RCCHECK(fn) { rcl_ret_t temp_rc = fn; if((temp_rc != RCL_RET_OK)){error_loop();}}
 #define RCSOFTCHECK(fn) { rcl_ret_t temp_rc = fn; if((temp_rc != RCL_RET_OK)){}}
@@ -94,6 +97,22 @@ void enc_read_callback(rcl_timer_t * timer, int64_t last_call_time) {
   RCLC_UNUSED(last_call_time);
   if (timer != NULL) {
     RCSOFTCHECK(rcl_publish(&encoder_readings_pub_, &encoder_readings_, NULL));
+  }
+}
+
+void imu_read_callback(rcl_timer_t * timer, int64_t last_call_time){
+  RCLC_UNUSED(last_call_time);
+  if (timer != NULL) {
+    // --- TIMESTAMPING LOGIC ---
+        // Get the current synchronized time from the micro-ROS agent
+        int64_t time_ns = rmw_uros_epoch_nanos();
+        
+        imu_.header.stamp.sec = (int32_t)(time_ns / 1000000000);
+        imu_.header.stamp.nanosec = (uint32_t)(time_ns % 1000000000);
+
+
+
+    RCSOFTCHECK(rcl_publish(&imu_readings_pub_, &imu_, NULL));
   }
 }
 
@@ -157,17 +176,32 @@ void encoderReadings(){
   encoder_readings_.data.data[1] = encoder_count[1];
 }
 
-// void moveMotors(rcl_timer_t * timer, int64_t last_call_time){
-//   RCLC_UNUSED(last_call_time);
-//   if (timer != NULL) {
-//     left_stepper.setSpeed(left_wheel_vel);
-//     left_stepper.runSpeed();
+void imuData(){
 
-//     right_stepper.setSpeed(right_wheel_vel);
-//     right_stepper.runSpeed();
-//   }
-//   digitalWrite(PC13, HIGH);
-// }
+  imu::Vector<3> euler = bno.getVector(Adafruit_BNO055::VECTOR_EULER);
+  imu::Vector<3> gyro = bno.getVector(Adafruit_BNO055::VECTOR_GYROSCOPE);
+  imu::Vector<3> accel = bno.getVector(Adafruit_BNO055::VECTOR_LINEARACCEL);
+  imu::Quaternion quat = bno.getQuat();
+
+  // --- Orientation (Quaternion) ---
+  imu_.orientation.x = quat.x();
+  imu_.orientation.y = quat.y();
+  imu_.orientation.z = quat.z(); 
+  imu_.orientation.w = quat.w();
+
+  // --- Angular Velocity (Rad/s) ---
+  // Convert your raw sensor data: (raw_gyro_z * scale_factor) * (PI / 180.0)
+  imu_.angular_velocity.x = gyro.x(); 
+  imu_.angular_velocity.y = gyro.y();
+  imu_.angular_velocity.z = gyro.z(); 
+
+  // --- Linear Acceleration (m/s^2) ---
+  // Convert raw accel to m/s^2 (e.g., raw / 16384.0 * 9.81)
+  imu_.linear_acceleration.x = accel.x();
+  imu_.linear_acceleration.y = accel.y();
+  imu_.linear_acceleration.z = accel.z(); // Gravity
+
+}
 
 bool create_entities()
 {
@@ -186,6 +220,13 @@ bool create_entities()
     ROSIDL_GET_MSG_TYPE_SUPPORT(std_msgs, msg, Float32MultiArray),
     "wheel_encoders"));
 
+  // create publisher
+  RCCHECK(rclc_publisher_init_default(
+    &imu_readings_pub_,
+    &mc_node,
+    ROSIDL_GET_MSG_TYPE_SUPPORT(sensor_msgs, msg, Imu),
+    "imu_data"));
+
   // create subscriber
   RCCHECK(rclc_subscription_init_default(
     &wheel_vel_sub_,
@@ -201,24 +242,27 @@ bool create_entities()
     RCL_MS_TO_NS(timer_timeout),
     enc_read_callback));
 
-  // // create timer,
-  // const unsigned int step_timer_timeout = 1;
-  // RCCHECK(rclc_timer_init_default(
-  //   &step_timer,
-  //   &support,
-  //   RCL_MS_TO_NS(step_timer_timeout),
-  //   moveMotors));
+  // create timer,
+  const unsigned int imu_timer_timeout = 10;
+  RCCHECK(rclc_timer_init_default(
+    &imu_readings_timer,
+    &support,
+    RCL_MS_TO_NS(imu_timer_timeout),
+    imu_read_callback));
 
   // create executor
   executor = rclc_executor_get_zero_initialized_executor();
-  RCCHECK(rclc_executor_init(&executor, &support.context, 2, &allocator));
+  RCCHECK(rclc_executor_init(&executor, &support.context, 3, &allocator));
   
   RCCHECK(rclc_executor_add_timer(&executor, &encoder_readings_timer));
 
-  // RCCHECK(rclc_executor_add_timer(&executor, &step_timer));
+  RCCHECK(rclc_executor_add_timer(&executor, &imu_readings_timer));
   
   RCCHECK(rclc_executor_add_subscription(&executor, &wheel_vel_sub_, &wheel_vel_, &wheel_vel_callback, ON_NEW_DATA));
 
+  if (rmw_uros_sync_session(1000) != RMW_RET_OK) {
+    // Synchronization failed - handle error
+  }
   return true;
 }
 
@@ -229,8 +273,9 @@ void destroy_entities()
 
   rcl_subscription_fini(&wheel_vel_sub_, &mc_node);
   rcl_publisher_fini(&encoder_readings_pub_, &mc_node);
+  rcl_publisher_fini(&imu_readings_pub_, &mc_node);
   rcl_timer_fini(&encoder_readings_timer);
-  // rcl_timer_fini(&step_timer);
+  rcl_timer_fini(&imu_readings_timer);
   rclc_executor_fini(&executor);
   rcl_node_fini(&mc_node);
   rclc_support_fini(&support);
@@ -267,20 +312,40 @@ void setup() {
   wheel_vel_.data.size = 4;
   wheel_vel_.data.capacity = 4;
   wheel_vel_.data.data = wheel_vel_buff;
-  st = millis();
+
+  if(!bno.begin())
+  {
+    /* There was a problem detecting the BNO055 ... check your connections */
+    // Serial.print("Ooops, no BNO055 detected ... Check your wiring or I2C ADDR!");
+    while(1);
+  }
+
+  delay(1000);
+
+  bno.setExtCrystalUse(true);
+
+  char frame_id[] = "imu_link";
+  imu_.header.frame_id.data = frame_id;
+  imu_.header.frame_id.size = strlen(frame_id);
+  imu_.header.frame_id.capacity = strlen(frame_id) + 1;
+
+  for(int i=0; i<9; i++) {
+    imu_.orientation_covariance[i] = 0.0;
+    imu_.angular_velocity_covariance[i] = 0.0;
+    imu_.linear_acceleration_covariance[i] = 0.0;
+  }
+
+  // Small values = High trust. 
+  imu_.orientation_covariance[8] = 0.01;      // Trust Yaw
+  imu_.angular_velocity_covariance[8] = 0.001; // Trust Z-gyro (most important)
+  imu_.linear_acceleration_covariance[0] = 0.1;  // Trust X-accel
 }
 
 void loop() {
   
   encoderReadings();
 
-  if(((millis() - st) > 30) && send_vel_flag == true)
-  {
-    Wire.beginTransmission(SLAVE_ADD);  // transmit to device #8
-    Wire.write(speed, sizeof(speed));                      // sends one byte
-    Wire.endTransmission();             // stop transmitting
-    st = millis();
-  }
+  imuData();
 
   // moveMotors();
 

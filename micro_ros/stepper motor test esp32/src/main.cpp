@@ -72,8 +72,8 @@ void receiveEvent(int howMany) {
 // }
 
 void setup() {
-  Serial.begin(115200);
-  Serial.println("START");
+  // Serial.begin(115200);
+  // Serial.println("START");
 
   Wire.begin(SLAVE_ADD);  // new syntax: join i2c bus (address required for slave)
   Wire.onReceive(receiveEvent);             // register event
