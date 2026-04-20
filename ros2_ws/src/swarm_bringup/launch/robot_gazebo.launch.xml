@@ -4,7 +4,7 @@
      <let name="gazebo_config_path"
           value="$(find-pkg-share swarm_bringup)/config/gazebo_bridge.yaml" />
      <let name="rviz_config_path"
-          value="$(find-pkg-share swarm_bringup)/rviz/display.rviz" />
+          value="$(find-pkg-share swarm_bringup)/rviz/nav2_config.rviz" />
      <let name="world_path"
           value="$(find-pkg-share swarm_bringup)/worlds/arena_world.sdf" />
      <arg name="use_sim" default="true" />
@@ -16,7 +16,7 @@
 
      <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
           <!-- <arg name="gz_args" value="$(find-pkg-share swarm_bringup)/worlds/test_world.sdf -r" /> -->
-          <arg name="gz_args" value="-r $(var world_path)" />
+          <arg name="gz_args" value="-v 4 -r $(var world_path)" />
      </include>
 
      <node pkg="ros_gz_sim" exec="create" args="-topic robot_description -x -1.4 -y -5.5 -z 0.2 -Y 1.57" />

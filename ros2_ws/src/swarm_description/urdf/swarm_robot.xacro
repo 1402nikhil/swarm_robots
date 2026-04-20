@@ -4,7 +4,7 @@
     <xacro:include filename="$(find swarm_description)/urdf/materials.xacro" />
     <!-- <xacro:include filename="$(find swarm_description)/urdf/swarm_robot.trans" /> -->
     <!-- <xacro:include filename="$(find swarm_description)/urdf/swarm_robot.gazebo" /> -->
-    <xacro:include filename="$(find swarm_description)/urdf/swarm_gazebo_ros2_control.xacro" />
     <xacro:include filename="$(find swarm_description)/urdf/swarm_robot_base.xacro" />
+    <xacro:include filename="$(find swarm_description)/urdf/swarm_gazebo_ros2_control.xacro" />
 
 </robot>

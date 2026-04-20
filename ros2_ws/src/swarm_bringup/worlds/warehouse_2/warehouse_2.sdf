@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="arena_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
+    
+    <include>
+      <uri>/home/nikhil/.gz/fuel/fuel.gazebosim.org/openrobotics/models/sun/3</uri>
+    </include>
+    <include>
+      <uri>/home/nikhil/.gz/fuel/fuel.gazebosim.org/openrobotics/models/ground plane/5</uri>
+    </include>
+
+    
+    <!-- <include>
+      <uri>https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/Warehouse</uri>
+      <name>warehouse</name>
+      <pose>0 0 -0.09 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.ignitionrobotics.org/1.0/MovAi/models/Tugbot-charging-station</uri>
+      <name>charging_station</name>
+      <pose>14.7 -10.6 -0.04 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.ignitionrobotics.org/1.0/MovAi/models/cart_model_2</uri>
+      <name>cart1</name>
+      <pose>-5.73 15 0.25 0 0 0</pose>
+    </include> -->
+
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf_big/2</uri><name>shelf_big_0</name><pose>-9.34 -13.56 1 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf_big/2</uri><name>shelf_big_1</name><pose>13.98 15.32 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf_big/2</uri><name>shelf_big_2</name><pose>6.2 -12.96 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf/1</uri><name>shelf_0</name><pose>-4.42 2.31 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf/1</uri><name>shelf_1</name><pose>-4.42 5.31 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf/1</uri><name>shelf_2</name><pose>-4.42 8.34 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf/1</uri><name>shelf_3</name><pose>5.6 8.34 0 0 0 0</pose></include>
+    <include><uri>/home/nikhil/.gz/fuel/fuel.ignitionrobotics.org/movai/models/shelf/1</uri><name>shelf_4</name><pose>5.6 5.31 0 0 0 0</pose></include>
+
+    <!-- <include>
+      <uri>https://fuel.ignitionrobotics.org/1.0/MovAi/models/pallet_box_mobile</uri>
+      <name>pallet_box_0</name>
+      <pose>14.02 -24.34 0.01 0 0 0</pose>
+    </include> -->
+
+  </world>
+</sdf>
