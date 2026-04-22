@@ -37,7 +37,7 @@
   <visual>
     <origin xyz="0 0 0" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://swarm_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find swarm_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="dark_grey"/>
   </visual>
@@ -59,7 +59,7 @@
   <visual>
     <origin xyz="-0.132 0.0 -0.0506" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://swarm_description/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find swarm_description)/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="light_grey"/>
   </visual>
@@ -80,7 +80,7 @@
   <visual>
     <origin xyz="0.132 0.0 -0.0506" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://swarm_description/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find swarm_description)/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="light_grey"/>
   </visual>
@@ -127,14 +127,14 @@
   <visual>
     <origin xyz="0.0 0.09 -0.0676" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://swarm_description/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find swarm_description)/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="light_grey"/>
   </visual>
   <collision>
     <origin xyz="0.0 0.09 -0.0676" rpy="0 0 0"/>
     <geometry>
-      <mesh filename="package://swarm_description/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="file://$(find swarm_description)/meshes/RPlidar_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
