@@ -3,6 +3,7 @@
 
 
     <xacro:arg name="is_sim" default="false" />    <!-- default to false -->
+    <xacro:arg name="controller_yaml" default=""/>
 
     <ros2_control name="SwarmRobot" type="system">
         <hardware>
@@ -18,12 +19,12 @@
                 <param name="wheel_separation">0.264</param>
             </xacro:unless>
         </hardware>
-        <joint name="base_left_wheel_joint">
+        <joint name="${robot_name}/base_left_wheel_joint">
             <command_interface name="velocity" />
             <state_interface name="position" />
             <state_interface name="velocity" />
         </joint>
-        <joint name="base_right_wheel_joint">
+        <joint name="${robot_name}/base_right_wheel_joint">
             <command_interface name="velocity" />
             <state_interface name="position" />
             <state_interface name="velocity" />
@@ -31,19 +32,31 @@
     </ros2_control>
     
     <xacro:if value="$(arg is_sim)" >
-        <gazebo>
+        <!-- <gazebo>
             <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
                 <parameters>$(find swarm_bringup)/config/robot_controller.yaml</parameters>
+                <ros>
+                    <namespace>$(arg robot_name)</namespace>
+                </ros>
+            </plugin>
+        </gazebo> -->
+
+        <gazebo>
+            <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+                <parameters>$(arg controller_yaml)</parameters>
+                <ros>
+                    <namespace>$(arg robot_name)</namespace>
+                </ros>
             </plugin>
         </gazebo>
 
-        <gazebo reference="laser_frame">
+        <gazebo reference="${robot_name}/laser_frame">
             <sensor name="laser" type="gpu_lidar">
                 <!-- <pose> 0 0 0 0 0 0 </pose>
                 <visualize>true</visualize> -->
                 <update_rate>10</update_rate>
-                <topic>scan</topic>
-                <gz_frame_id>laser_frame</gz_frame_id>
+                <topic>${robot_name}/scan</topic>
+                <gz_frame_id>${robot_name}/laser_frame</gz_frame_id>
                 <lidar>
                     <scan>
                         <horizontal>

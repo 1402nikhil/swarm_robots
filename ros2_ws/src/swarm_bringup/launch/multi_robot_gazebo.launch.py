@@ -5,7 +5,9 @@ from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitut
 from launch_ros.actions import Node, PushRosNamespace
 from launch_ros.substitutions import FindPackageShare
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-
+import yaml
+import tempfile
+import os
 
 def generate_launch_description():
 
@@ -64,6 +66,12 @@ def generate_launch_description():
     )
 
     def create_robot(robot_name, x, y, yaw):
+        
+        controller_config_path = PathJoinSubstitution([
+            FindPackageShare('swarm_bringup'),
+            'config',
+            f'{robot_name}_controller.yaml'   # robot1_controller.yaml / robot2_controller.yaml
+        ])
 
         # Robot State Publisher
         rsp = Node(
@@ -77,7 +85,8 @@ def generate_launch_description():
                     ' ',
                     'robot_name:=', robot_name,
                     ' ',
-                    'is_sim:=', is_sim
+                    'is_sim:=', is_sim,
+                    ' controller_yaml:=', controller_config_path
                 ])
             }]
         )
@@ -127,7 +136,7 @@ def generate_launch_description():
         )
 
         return GroupAction([
-            PushRosNamespace(robot_name),
+            # PushRosNamespace(robot_name),
             rsp,
             spawn,
             delay_jsb,
