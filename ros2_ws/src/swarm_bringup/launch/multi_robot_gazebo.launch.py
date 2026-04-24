@@ -38,8 +38,10 @@ def generate_launch_description():
 
     world_path = PathJoinSubstitution([
         FindPackageShare('swarm_bringup'),
-        'worlds',
-        'arena_world.sdf'
+        'worlds', 
+        'sim',
+        'sim.sdf'
+        # 'arena_world.sdf'
     ])
 
     # Gazebo
@@ -70,7 +72,7 @@ def generate_launch_description():
         controller_config_path = PathJoinSubstitution([
             FindPackageShare('swarm_bringup'),
             'config',
-            f'{robot_name}_controller.yaml'   # robot1_controller.yaml / robot2_controller.yaml
+            f'{robot_name}_controller.yaml'   # adi_controller.yaml / manav_controller.yaml
         ])
 
         # Robot State Publisher
@@ -100,7 +102,7 @@ def generate_launch_description():
                 '-topic', f'/{robot_name}/robot_description',
                 '-x', str(x),
                 '-y', str(y),
-                '-z', '0.2',
+                '-z', '0.0',
                 '-Y', str(yaw)
             ]
         )
@@ -144,8 +146,8 @@ def generate_launch_description():
         ])
 
     # Two robots
-    robot1 = create_robot('robot1', -1.4, -5.5, 1.57)
-    robot2 = create_robot('robot2', 1.0, -2.0, 0.0)
+    adi = create_robot('adi', 1.0, 0.0, 0.0)
+    manav = create_robot('manav', 1.0, 2.0, 0.0)
 
     # RViz (optional: usually single)
     rviz = Node(
@@ -159,7 +161,7 @@ def generate_launch_description():
         declare_is_sim,
         gazebo,
         bridge,
-        robot1,
-        robot2,
+        adi,
+        manav,
         # rviz
     ])

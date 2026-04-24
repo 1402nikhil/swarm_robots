@@ -1,6 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 def generate_launch_description():
@@ -11,12 +12,15 @@ def generate_launch_description():
     
     ekf_config_path = os.path.join(pkg_share, 'config', 'ekf.yaml')
 
+    robot_name = LaunchConfiguration('robot_name')
+
     # 2. The EKF Node (robot_localization)
     # This node fuses /wheel_odom and /imu/data to provide /odom
     ekf_node = Node(
         package='robot_localization',
         executable='ekf_node',
         name='ekf_filter_node',
+        namespace=robot_name,
         output='screen',
         parameters=[ekf_config_path],
         remappings=[('/odometry/filtered', '/odom')]
@@ -29,7 +33,8 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='stat_tf_base_to_imu',
-        arguments=['0', '0', '0.05', '0', '0', '0', 'base_link', 'imu_link']
+        namespace=robot_name,
+        arguments=['0', '0', '0.05', '0', '0', '0', [robot_name, '/base_link'], [robot_name, '/imu_link']]
     )
 
     return LaunchDescription([

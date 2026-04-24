@@ -185,7 +185,7 @@ local_costmap:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
         scan:
-          topic: /robot2/scan
+          topic: /manav/scan
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -212,7 +212,7 @@ global_costmap:
       obstacle_layer:
         enabled: True
         scan:
-          topic: /robot2/scan
+          topic: /manav/scan
           max_obstacle_height: 2.0
           clearing: True
           marking: True

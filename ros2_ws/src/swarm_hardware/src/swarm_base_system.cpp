@@ -6,19 +6,42 @@ namespace swarm_base
     hardware_interface::CallbackReturn SwarmBaseHardware::on_init(
         const hardware_interface::HardwareInfo &info)
     {
-        // Create a ROS node
-        hardware_node_ = std::make_shared<rclcpp::Node>("swarm_base_hardware");
+        // // Create a ROS node
+        // hardware_node_ = std::make_shared<rclcpp::Node>("swarm_base_hardware");
 
+        // encoder_readings_sub_ = hardware_node_->create_subscription<std_msgs::msg::Float32MultiArray>(
+        //     "/wheel_encoders", 10,
+        //     [this](const std_msgs::msg::Float32MultiArray::SharedPtr msg)
+        //     {
+        //         encoder_readings_ = msg;
+        //         // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "encoder data updated");
+
+        //     });   //subscription callback(lamda function)
+
+        // wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::UInt16MultiArray>("/wheel_velocity", 10);
+
+        // Read namespace from URDF hardware parameters
+        std::string robot_namespace = "";
+        if (info.hardware_parameters.count("robot_namespace")) {
+            robot_namespace = info.hardware_parameters.at("robot_namespace");
+        }
+
+        // Node options with namespace
+        rclcpp::NodeOptions options;
+        options.arguments({"--ros-args", "-r", "__ns:=/" + robot_namespace});
+
+        hardware_node_ = std::make_shared<rclcpp::Node>("swarm_base_hardware", options);
+
+        // Relative topic names — automatically namespaced
         encoder_readings_sub_ = hardware_node_->create_subscription<std_msgs::msg::Float32MultiArray>(
-            "/wheel_encoders", 10,
+            "wheel_encoders", 10,    // ← removed leading /
             [this](const std_msgs::msg::Float32MultiArray::SharedPtr msg)
             {
                 encoder_readings_ = msg;
-                // RCLCPP_INFO(rclcpp::get_logger("SwarmBaseHardware"), "encoder data updated");
+            });
 
-            });   //subscription callback(lamda function)
-
-        wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::UInt16MultiArray>("/wheel_velocity", 10);
+        wheel_vel_pub_ = hardware_node_->create_publisher<std_msgs::msg::UInt16MultiArray>(
+            "wheel_velocity", 10);   // ← removed leading /
 
         if (hardware_interface::SystemInterface::on_init(info) !=
             hardware_interface::CallbackReturn::SUCCESS)

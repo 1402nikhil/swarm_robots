@@ -13,7 +13,8 @@
 # limitations under the License.
 
 from launch import LaunchDescription
-from launch.substitutions import PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import PathJoinSubstitution, LaunchConfiguration
 
 from launch_ros.actions import Node
 import os
@@ -22,34 +23,30 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
 
-    # lidar_node = Node(
-    #         package='rplidar_ros',
-    #         executable='rplidar_composition',
-    #         output='screen',
-    #         parameters=[{
-    #             'serial_port': '/dev/ttyUSB0',
-    #             # 'frame_id': 'laser_frame',
-    #             'serial_baudrate': 115200,
-    #             'angle_compensate': True,
-    #             'scan_mode': 'Standard'
-    #         }]
-    #     )
+    robot_name = LaunchConfiguration('robot_name')
+
+    declare_robot_name = DeclareLaunchArgument(
+        'robot_name', default_value='adi',
+        description='Robot namespace: adi | manav')
 
     lidar_node = Node(
             package='rplidar_ros',
             executable='rplidar_composition',
             output='screen',
+            namespace=robot_name,
             parameters=[{
                 'serial_port': '/dev/ttyUSB0',
                 # 'frame_id': 'laser_frame',
                 'angle_compensate': True,
-                'scan_mode': 'Standard'
+                'scan_mode': 'Standard',
+                'frame_id': [robot_name, '/laser_frame'],  # ← adi/laser_frame
             }]
         )
     
     laser_filter = Node(
             package="laser_filters",
             executable="scan_to_scan_filter_chain",
+            namespace=robot_name,
             parameters=[
                 PathJoinSubstitution([
                     get_package_share_directory("swarm_bringup"),

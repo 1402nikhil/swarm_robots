@@ -22,13 +22,13 @@ map_merge:
     # known_init_poses: false
 
     # Define here robots' positions in the map if known_init_poses is true
-    /robot1/map_merge/init_pose_x: 0.0
-    /robot1/map_merge/init_pose_y: 0.0
-    /robot1/map_merge/init_pose_z: 0.0
-    /robot1/map_merge/init_pose_yaw: 0.0
+    /adi/map_merge/init_pose_x: 1.0
+    /adi/map_merge/init_pose_y: 0.0
+    /adi/map_merge/init_pose_z: 0.0
+    /adi/map_merge/init_pose_yaw: 0.0
 
-    /robot2/map_merge/init_pose_x: -3.0
-    # Relative offset vs robot1: spawn delta in Y is 1.5 - 0.5 = 1.0 m
-    /robot2/map_merge/init_pose_y: 1.0
-    /robot2/map_merge/init_pose_z: 0.0
-    /robot2/map_merge/init_pose_yaw: 0.0
+    /manav/map_merge/init_pose_x: 1.0
+    # Relative offset vs adi: spawn delta in Y is 1.5 - 0.5 = 1.0 m
+    /manav/map_merge/init_pose_y: -2.0
+    /manav/map_merge/init_pose_z: 0.0
+    /manav/map_merge/init_pose_yaw: 0.0

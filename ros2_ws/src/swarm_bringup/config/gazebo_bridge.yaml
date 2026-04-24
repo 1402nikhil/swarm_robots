@@ -4,14 +4,14 @@
   gz_type_name: "gz.msgs.Clock"
   direction: GZ_TO_ROS
 
-- ros_topic_name: "robot1/scan"
-  gz_topic_name: "robot1/scan"
+- ros_topic_name: "adi/scan"
+  gz_topic_name: "adi/scan"
   ros_type_name: "sensor_msgs/msg/LaserScan"
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
 
-- ros_topic_name: "robot2/scan"
-  gz_topic_name: "robot2/scan"
+- ros_topic_name: "manav/scan"
+  gz_topic_name: "manav/scan"
   ros_type_name: "sensor_msgs/msg/LaserScan"
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS

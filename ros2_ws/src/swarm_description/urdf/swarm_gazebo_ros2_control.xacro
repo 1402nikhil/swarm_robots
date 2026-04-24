@@ -12,6 +12,7 @@
             </xacro:if>
             <xacro:unless value="$(arg is_sim)">
                 <plugin>swarm_base/SwarmBaseHardware</plugin>
+                <param name="robot_namespace">$(arg robot_name)</param>
                 <param name="enc_counts_per_rev_l">355</param>
                 <param name="enc_counts_per_rev_r">355</param>
                 <!-- <param name="enc_counts_per_rev_l">1314</param>
