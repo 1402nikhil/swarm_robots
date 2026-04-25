@@ -211,7 +211,7 @@ bool create_entities()
   RCCHECK(rclc_support_init(&support, 0, NULL, &allocator));
 
   // create node
-  RCCHECK(rclc_node_init_default(&mc_node, "micro_ros_node", "", &support));
+  RCCHECK(rclc_node_init_default(&mc_node, "micro_ros_node", "manav", &support));
 
   // create publisher
   RCCHECK(rclc_publisher_init_default(
