@@ -1,54 +1,57 @@
-# Copyright 2020 ros2_control Development Team
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
-from launch import LaunchDescription
-
-from launch_ros.actions import Node
 import os
 from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
 
-    joy_params = os.path.join(get_package_share_directory('swarm_bringup'),'config','joystick.yaml')
-    # twist_mux_params = os.path.join(get_package_share_directory('swarm_bringup'),'config','twist_mux.yaml')
+    adi_joy_params = os.path.join(get_package_share_directory('swarm_bringup'),'config','adi_joystick.yaml')
+    manav_joy_params = os.path.join(get_package_share_directory('swarm_bringup'),'config','manav_joystick.yaml')
 
-    joy_node = Node(
-            package='joy',
-            executable='joy_node',
-            parameters=[joy_params],
-         )
+    # ── Joy nodes (one per joystick device) ──────────────────────────────────
+    joy_adi = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node',
+        namespace='adi',
+        parameters=[adi_joy_params],
+        output='screen'
+    )
 
-    teleop_node = Node(
-            package='teleop_twist_joy',
-            executable='teleop_node',
-            name='teleop_node',
-            parameters=[joy_params],
-            remappings=[('/cmd_vel','/diff_drive_controller/cmd_vel')]
-         )
-    
-    # twist_mux = Node(
-    #         package="twist_mux",
-    #         executable="twist_mux",
-    #         parameters=[twist_mux_params],
-    #         remappings=[('/cmd_vel_out','/unstamped_vel')]
-    #     )
+    joy_manav = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node',
+        namespace='manav',
+        parameters=[manav_joy_params],
+        output='screen'
+    )
 
-    nodes = [
-        joy_node,
-        teleop_node,
-        # twist_mux,
-    ]
+    # ── Teleop nodes (convert joy → cmd_vel Twist) ────────────────────────────
+    teleop_adi = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',
+        name='teleop_node',
+        namespace='adi',
+        parameters=[adi_joy_params],
+        output='screen'
+    )
 
-    return LaunchDescription(nodes)
+    teleop_manav = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',
+        name='teleop_node',
+        namespace='manav',
+        parameters=[manav_joy_params],
+        output='screen'
+    )
+
+    return LaunchDescription([
+        joy_adi,
+        joy_manav,
+        teleop_adi,
+        teleop_manav,
+    ])
