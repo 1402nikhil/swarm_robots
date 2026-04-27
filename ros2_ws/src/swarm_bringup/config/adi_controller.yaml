@@ -17,14 +17,14 @@
       wheel_separation: 0.264
       wheel_radius: 0.05
 
-      odom_frame_id: "odom"
+      odom_frame_id: "wheel_odom"
       base_frame_id: "base_footprint"
 
       pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
       twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
 
       open_loop: false
-      enable_odom_tf: true
+      enable_odom_tf: false
       publish_rate: 50.0
       cmd_vel_timeout: 0.5
 

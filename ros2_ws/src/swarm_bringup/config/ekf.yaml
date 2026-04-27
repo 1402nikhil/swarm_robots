@@ -1,55 +1,105 @@
-### ekf.yaml ###
-ekf_filter_node:
-  ros__parameters:
-    # 1. Basic Settings
-    frequency: 30.0        # Hz: Rate to publish /odom
-    sensor_timeout: 0.1    # Seconds: Wait time for a sensor before ignoring it
-    two_d_mode: true       # IMPORTANT: Set to true for differential robots
-    publish_tf: true       # EKF will now publish the odom -> base_link transform
+# ### ekf.yaml ###
+# ekf_filter_node:
+#   ros__parameters:
+#     # 1. Basic Settings
+#     frequency: 30.0        # Hz: Rate to publish /odom
+#     sensor_timeout: 0.1    # Seconds: Wait time for a sensor before ignoring it
+#     two_d_mode: true       # IMPORTANT: Set to true for differential robots
+#     publish_tf: true       # EKF will now publish the odom -> base_link transform
 
-    # 2. Frame Configuration
-    map_frame: map              # Final global frame (leave as map)
-    odom_frame: odom            # The frame the EKF will broadcast
-    base_link_frame: base_footprint  # The center of your robot
-    world_frame: odom           # Set to odom for local mapping
+#     # 2. Frame Configuration
+#     map_frame: manav/map              # Final global frame (leave as map)
+#     odom_frame: manav/odom            # The frame the EKF will broadcast
+#     base_link_frame: manav/base_footprint  # The center of your robot
+#     world_frame: manav/odom           # Set to odom for local mapping
 
-    # 3. Sensor 1: Wheel Odometry (from your diff_drive_controller)
-    # Topic: /wheel_odom (as we discussed)
-    odom0: /diff_drive_controller/odom
-    odom0_config: [false, false, false, # X, Y, Z Position
-                   false, false, false, # Roll, Pitch, Yaw orientation
-                   true,  true,  false, # X, Y Velocity (Trust wheel speeds)
-                   false, false, false]  # Yaw Velocity (Trust encoder turning)
-    odom0_differential: false           # Keep false for velocity-only fusion
+#     # 3. Sensor 1: Wheel Odometry (from your diff_drive_controller)
+#     # Topic: /wheel_odom (as we discussed)
+#     odom0: manav/diff_drive_controller/odom
+#     odom0_config: [false, false, false, # X, Y, Z Position
+#                    false, false, false, # Roll, Pitch, Yaw orientation
+#                    true,  true,  false, # X, Y Velocity (Trust wheel speeds)
+#                    false, false, false]  # Yaw Velocity (Trust encoder turning)
+#     odom0_differential: false           # Keep false for velocity-only fusion
 
-    # 4. Sensor 2: IMU
-    # Topic: /imu/data
-    imu0: /imu/data
-    imu0_config: [false, false, false, # Position
-                  false, false, true,  # Yaw orientation (TRUST THIS for heading)
-                  false, false, false, # Velocity
-                  false, false, false,  # Yaw angular velocity (Gyroscope)
-                  true,  false, false] # X linear acceleration
+#     # 4. Sensor 2: IMU
+#     # Topic: /imu/data
+#     imu0: manav/imu/data
+#     imu0_config: [false, false, false, # Position
+#                   false, false, true,  # Yaw orientation (TRUST THIS for heading)
+#                   false, false, false, # Velocity
+#                   false, false, false,  # Yaw angular velocity (Gyroscope)
+#                   true,  false, false] # X linear acceleration
     
-    imu0_differential: false
-    imu0_relative: true                # Treats the starting IMU angle as 0
-    imu0_remove_gravitational_acceleration: true # Essential if IMU is flat
+#     imu0_differential: false
+#     imu0_relative: true                # Treats the starting IMU angle as 0
+#     imu0_remove_gravitational_acceleration: true # Essential if IMU is flat
 
-    # 5. Advanced: Process Noise (Optional)
-    # If the robot is too "jumpy", increase these values slightly
-# Complete 15x15 Matrix
-    process_noise_covariance: [0.05, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.05, 0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.06, 0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.03, 0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.03, 0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.06, 0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.025, 0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.025, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.04, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.01, 0.0,    0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.01, 0.0,    0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.02, 0.0,    0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.01, 0.0,    0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.01, 0.0,
-                               0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.015]
+#     # 5. Advanced: Process Noise (Optional)
+#     # If the robot is too "jumpy", increase these values slightly
+# # Complete 15x15 Matrix
+#     process_noise_covariance: [0.05, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.05, 0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.06, 0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.03, 0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.03, 0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.06, 0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.025, 0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.025, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.04, 0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.01, 0.0,    0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.01, 0.0,    0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.02, 0.0,    0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.01, 0.0,    0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.01, 0.0,
+#                                0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,     0.0,     0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.015]
+
+
+/**:
+  ekf_filter_node:
+    ros__parameters:
+      frequency: 30.0
+      sensor_timeout: 0.1
+      two_d_mode: true
+      publish_tf: true
+
+      # Frame Configuration — all namespaced
+      map_frame: map                    
+      odom_frame: manav/odom                  
+      base_link_frame: manav/base_footprint   
+      world_frame: manav/odom                 
+
+      # Sensor topics — relative, auto-namespaced
+      odom0: diff_drive_controller/odom  
+      odom0_config: [false, false, false,
+                      false, false, false,
+                      true,  true,  false,
+                      false, false, false,
+                      false, false, false]
+      odom0_differential: false
+
+      imu0: imu/data                     
+      imu0_config: [false, false, false,
+                    false, false, true,
+                    false, false, false,
+                    false, false, false,
+                    true,  false, false]
+      imu0_differential: false
+      imu0_relative: true
+      imu0_remove_gravitational_acceleration: true
+
+      process_noise_covariance: [0.05, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.05, 0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.06, 0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.03, 0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.03, 0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.06, 0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.025, 0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.025, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.04, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.01, 0.0,  0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.01, 0.0,  0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.02, 0.0,  0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.01, 0.0,  0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.01, 0.0,
+                                  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,   0.0,   0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.015]

@@ -27,6 +27,7 @@ def generate_launch_description():
         name='teleop_node',
         namespace='manav',
         parameters=[manav_joy_params],
+        remappings=[('cmd_vel', 'diff_drive_controller/cmd_vel')],
         output='screen'
     )
 

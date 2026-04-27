@@ -11,7 +11,7 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
-def create_robot_launch(robot_name: str, use_sim: LaunchConfiguration):
+def create_robot_launch(robot_name: str, ekf_param_file: str, use_sim: LaunchConfiguration):
 
     bringup_dir  = get_package_share_directory('swarm_bringup')
     urdf_path    = os.path.join(get_package_share_directory('swarm_description'),
@@ -110,19 +110,17 @@ def create_robot_launch(robot_name: str, use_sim: LaunchConfiguration):
     micro_ros = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(bringup_dir, 'launch', 'micro_ros.launch.py')),
-        launch_arguments={'robot_name': robot_name}.items()
     )
 
     esp32_micro_ros = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(bringup_dir, 'launch', 'esp32_micro_ros.launch.py')),
-        launch_arguments={'robot_name': robot_name}.items()
     )
 
     ekf = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(bringup_dir, 'launch', 'ekf_filter.launch.py')),
-        launch_arguments={'robot_name': robot_name}.items()
+        launch_arguments={'param_file': ekf_param_file}.items()
     )
 
     # ── Custom nodes ──────────────────────────────────────────────────────────
@@ -179,7 +177,7 @@ def generate_launch_description():
         description='Which robot to launch: adi | manav | both')
 
     adi_group = GroupAction(
-        actions=[create_robot_launch('adi', use_sim)],
+        actions=[create_robot_launch('adi', 'adi_ekf.yaml', use_sim)],
         condition=IfCondition(OrSubstitution(
             EqualsSubstitution(robot_arg, 'adi'),
             EqualsSubstitution(robot_arg, 'both')
@@ -187,7 +185,7 @@ def generate_launch_description():
     )
 
     manav_group = GroupAction(
-        actions=[create_robot_launch('manav', use_sim)],
+        actions=[create_robot_launch('manav', 'manav_ekf.yaml', use_sim)],
         condition=IfCondition(OrSubstitution(
             EqualsSubstitution(robot_arg, 'manav'),
             EqualsSubstitution(robot_arg, 'both')
